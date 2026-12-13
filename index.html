@@ -1,0 +1,663 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d1c">
+<title>EMAT | Educación Mundial al Alcance de Todos</title>
+<style>
+:root{
+ --bg:#080d1c;--panel:#121e34;--panel2:#0c172a;
+ --line:#2d456b;--cyan:#55e8df;--gold:#ffd36a;
+ --text:#eef5ff;--muted:#9bacc7;--green:#77e6a5;
+ --red:#ff8585;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Arial,Helvetica,sans-serif;line-height:1.5
+}
+header{
+ padding:30px 16px;text-align:center;
+ background:linear-gradient(140deg,#101d37,#102c43);
+ border-bottom:1px solid var(--line)
+}
+header h1{
+ margin:0;color:var(--cyan);font-size:clamp(38px,8vw,66px);
+ letter-spacing:5px
+}
+header p{color:var(--muted);margin:5px 0}
+.container{max-width:1250px;margin:auto;padding:18px}
+.panel{
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:15px;padding:17px;margin-bottom:17px
+}
+h2{color:var(--cyan);font-size:19px;margin:0 0 13px}
+h3{margin:0 0 8px}
+.stats{
+ display:grid;grid-template-columns:repeat(4,1fr);gap:10px;
+ margin-bottom:17px
+}
+.stat{
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:12px;padding:13px;text-align:center
+}
+.stat strong{display:block;color:var(--gold);font-size:25px}
+.stat span{font-size:12px;color:var(--muted)}
+.filters{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:10px
+}
+input,select,textarea{
+ width:100%;padding:12px;border-radius:9px;
+ border:1px solid var(--line);background:var(--panel2);
+ color:var(--text);font-size:14px;min-width:0
+}
+textarea{min-height:85px;resize:vertical}
+label{display:block;color:var(--muted);font-size:13px;margin-bottom:5px}
+.field{min-width:0}
+button{
+ padding:11px 14px;border:1px solid var(--line);
+ border-radius:9px;background:#18324b;color:var(--text);
+ cursor:pointer;font-weight:bold
+}
+button:hover{border-color:var(--cyan)}
+button.primary{background:#075c61;border-color:var(--cyan);color:white}
+button.gold{background:#55421a;border-color:var(--gold)}
+button.danger{background:#512a34;border-color:#a84d5c}
+button.active{background:#075c61;border-color:var(--cyan)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.toolbar{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:10px;flex-wrap:wrap;margin-bottom:12px
+}
+.grid{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px
+}
+.resource{
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:13px;padding:15px;display:flex;flex-direction:column;
+ min-width:0
+}
+.resource h3{color:var(--text);font-size:17px}
+.resource .country{color:var(--cyan);font-size:13px}
+.resource p{color:var(--muted);font-size:13px;flex:1}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tag{
+ font-size:11px;padding:5px 8px;border-radius:20px;
+ background:#1c3450;color:#c7e9ef
+}
+.tag.cost{color:var(--gold)}
+.resource a{color:var(--cyan);font-weight:bold;text-decoration:none}
+.resource a:hover{text-decoration:underline}
+.favorite{
+ float:right;border:0;background:transparent;color:var(--gold);
+ font-size:21px;padding:0 5px
+}
+.empty{
+ text-align:center;padding:35px;color:var(--muted);
+ border:1px dashed var(--line);border-radius:12px
+}
+.hidden{display:none!important}
+.notice{
+ color:var(--muted);font-size:12px;
+ border-left:3px solid var(--gold);padding:9px 12px;
+ background:#18243a;margin-top:12px
+}
+.formgrid{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px
+}
+footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){
+ .grid,.filters,.stats,.formgrid{grid-template-columns:1fr 1fr}
+ .container{padding:11px}
+ .stat{padding:9px}
+ .stat strong{font-size:21px}
+}
+@media(max-width:390px){
+ .grid,.filters,.stats,.formgrid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <h1>EMAT</h1>
+ <p>EDUCACIÓN MUNDIAL AL ALCANCE DE TODOS</p>
+ <p>Repositorio mundial de universidades, becas y cursos</p>
+</header>
+
+<main class="container">
+
+<section class="stats">
+ <div class="stat"><strong id="total">0</strong><span>Recursos</span></div>
+ <div class="stat"><strong id="countries">0</strong><span>Países</span></div>
+ <div class="stat"><strong id="favoritesCount">0</strong><span>Favoritos</span></div>
+ <div class="stat"><strong>12</strong><span>Territorios</span></div>
+</section>
+
+<section class="panel">
+ <h2>Buscar oportunidades educativas</h2>
+ <div class="filters">
+  <div class="field">
+   <label for="search">Buscar por nombre, país o descripción</label>
+   <input id="search" placeholder="Ej. ingeniería, Brasil, becas...">
+  </div>
+  <div class="field">
+   <label for="territory">Territorio mundial</label>
+   <select id="territory">
+    <option value="">Todos los territorios</option>
+   </select>
+  </div>
+  <div class="field">
+   <label for="country">País</label>
+   <select id="country">
+    <option value="">Todos los países</option>
+   </select>
+  </div>
+  <div class="field">
+   <label for="kind">Tipo de recurso</label>
+   <select id="kind">
+    <option value="">Todos los tipos</option>
+    <option value="degree">Universidad / carrera</option>
+    <option value="scholarship">Becas</option>
+    <option value="course">Cursos gratuitos</option>
+   </select>
+  </div>
+  <div class="field">
+   <label for="cost">Costo o financiación</label>
+   <select id="cost">
+    <option value="">Cualquier costo</option>
+    <option value="free">Gratuita según condiciones</option>
+    <option value="verify">Condicionada / verificar</option>
+    <option value="scholarship">Becas / financiación</option>
+    <option value="freecourse">Curso abierto gratuito</option>
+   </select>
+  </div>
+  <div class="field">
+   <label for="level">Nivel educativo</label>
+   <select id="level">
+    <option value="">Todos los niveles</option>
+    <option>Pregrado</option>
+    <option>Posgrado</option>
+    <option>Doctorado</option>
+    <option>Curso / certificado</option>
+    <option>Sin nivel especificado</option>
+   </select>
+  </div>
+ </div>
+ <div class="actions">
+  <button class="primary" id="showAll">Ver todos</button>
+  <button id="showFavorites">★ Mis favoritos</button>
+  <button id="clearFilters">Limpiar filtros</button>
+ </div>
+</section>
+
+<section class="panel">
+ <div class="toolbar">
+  <h2 style="margin:0">Directorio educativo mundial</h2>
+  <span id="resultCount" style="color:var(--muted);font-size:13px"></span>
+ </div>
+ <div id="results" class="grid"></div>
+</section>
+
+<section class="panel">
+ <div class="toolbar">
+  <h2 style="margin:0">Añadir universidad o recurso</h2>
+  <button id="toggleForm" class="gold">＋ Añadir recurso</button>
+ </div>
+
+ <div id="addForm" class="hidden">
+  <div class="formgrid">
+   <div>
+    <label for="newName">Nombre de la institución o recurso *</label>
+    <input id="newName" placeholder="Nombre">
+   </div>
+   <div>
+    <label for="newCountry">País *</label>
+    <input id="newCountry" placeholder="País">
+   </div>
+   <div>
+    <label for="newTerritory">Territorio *</label>
+    <select id="newTerritory"></select>
+   </div>
+   <div>
+    <label for="newKind">Tipo *</label>
+    <select id="newKind">
+     <option value="degree">Universidad / carrera</option>
+     <option value="scholarship">Becas</option>
+     <option value="course">Cursos gratuitos</option>
+    </select>
+   </div>
+   <div>
+    <label for="newCost">Costo o financiación *</label>
+    <select id="newCost">
+     <option value="verify">Condicionada / verificar</option>
+     <option value="free">Gratuita según condiciones</option>
+     <option value="scholarship">Becas / financiación</option>
+     <option value="freecourse">Curso abierto gratuito</option>
+    </select>
+   </div>
+   <div>
+    <label for="newLevel">Nivel educativo</label>
+    <select id="newLevel">
+     <option>Sin nivel especificado</option>
+     <option>Pregrado</option>
+     <option>Posgrado</option>
+     <option>Doctorado</option>
+     <option>Curso / certificado</option>
+    </select>
+   </div>
+   <div style="grid-column:1/-1">
+    <label for="newUrl">Enlace oficial HTTPS *</label>
+    <input id="newUrl" placeholder="https://...">
+   </div>
+   <div style="grid-column:1/-1">
+    <label for="newInfo">Descripción y condiciones</label>
+    <textarea id="newInfo" placeholder="Información del recurso, requisitos, idiomas, fechas..."></textarea>
+   </div>
+  </div>
+  <div class="actions">
+   <button class="primary" id="saveResource">Guardar recurso</button>
+   <button id="cancelForm">Cancelar</button>
+  </div>
+ </div>
+</section>
+
+<section class="panel">
+ <h2>Administrar información</h2>
+ <p style="color:var(--muted);font-size:13px">
+  Puedes guardar una copia de tu directorio, trasladarla a otro dispositivo
+  o recuperar una copia anterior.
+ </p>
+ <div class="actions">
+  <button class="primary" id="exportData">↓ Exportar EMAT (JSON)</button>
+  <button id="importButton">↑ Importar JSON</button>
+  <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+  <button class="danger" id="resetData">Restaurar directorio inicial</button>
+ </div>
+ <div class="notice">
+  EMAT organiza enlaces educativos. No concede admisiones ni becas.
+  La gratuidad, los requisitos, los idiomas y las fechas pueden cambiar.
+  Confirma siempre la información con la institución oficial.
+ </div>
+</section>
+
+</main>
+
+<footer>
+ EMAT · EDUCACIÓN MUNDIAL AL ALCANCE DE TODOS<br>
+ Directorio informativo de oportunidades educativas.
+</footer>
+
+<script>
+"use strict";
+
+const TERRITORIES = [
+ "América del Sur",
+ "América Central y Caribe",
+ "América del Norte",
+ "Europa Occidental",
+ "Europa Oriental",
+ "Europa Nórdica",
+ "Asia Oriental",
+ "Asia Meridional",
+ "Asia Central y Sudoriental",
+ "África del Norte",
+ "África Subsahariana",
+ "Oceanía"
+];
+
+const KIND_LABEL = {
+ degree:"Universidad / carrera",
+ scholarship:"Becas",
+ course:"Cursos gratuitos"
+};
+
+const COST_LABEL = {
+ free:"Gratuita según condiciones",
+ verify:"Condicionada / verificar",
+ scholarship:"Becas / financiación",
+ freecourse:"Curso abierto gratuito"
+};
+
+const KEY_DATA = "EMAT_WORLD_V1";
+const KEY_FAV = "EMAT_FAVORITES_V1";
+
+const seed = [
+ {id:"emat01",country:"Brasil",name:"Ministerio de Educación de Brasil",territory:"América del Sur",kind:"degree",cost:"verify",level:"Pregrado",url:"https://www.gov.br/mec/pt-br",info:"Portal oficial de educación. Consulta universidades, programas y condiciones de acceso."},
+ {id:"emat02",country:"Argentina",name:"Universidades nacionales – Educación",territory:"América del Sur",kind:"degree",cost:"verify",level:"Pregrado",url:"https://www.argentina.gob.ar/educacion/universidades",info:"Información oficial sobre universidades y educación superior argentina."},
+ {id:"emat03",country:"Colombia",name:"Ministerio de Educación Nacional",territory:"América del Sur",kind:"degree",cost:"verify",level:"Pregrado",url:"https://www.mineducacion.gov.co/portal/",info:"Información sobre educación superior, instituciones y programas."},
+ {id:"emat04",country:"Chile",name:"Acceso a la Educación Superior",territory:"América del Sur",kind:"degree",cost:"verify",level:"Pregrado",url:"https://acceso.mineduc.cl/",info:"Portal de acceso e información sobre educación superior en Chile."},
+ {id:"emat05",country:"Uruguay",name:"Universidad de la República",territory:"América del Sur",kind:"degree",cost:"free",level:"Pregrado",url:"https://udelar.edu.uy/",info:"Universidad pública uruguaya. Revisa requisitos para estudiantes internacionales."},
+ {id:"emat06",country:"Costa Rica",name:"Universidad de Costa Rica",territory:"América Central y Caribe",kind:"degree",cost:"verify",level:"Pregrado",url:"https://www.ucr.ac.cr/",info:"Universidad pública. Consulta admisión, cupos y condiciones para extranjeros."},
+ {id:"emat07",country:"México",name:"Universidad Nacional Autónoma de México",territory:"América del Norte",kind:"degree",cost:"verify",level:"Pregrado",url:"https://www.unam.mx/",info:"Universidad pública con oferta académica amplia. Verifica admisión y costos aplicables."},
+ {id:"emat08",country:"Estados Unidos",name:"EducationUSA",territory:"América del Norte",kind:"degree",cost:"verify",level:"Sin nivel especificado",url:"https://educationusa.state.gov/",info:"Orientación oficial para estudiar en Estados Unidos y buscar financiación."},
+ {id:"emat09",country:"Canadá",name:"EduCanada",territory:"América del Norte",kind:"scholarship",cost:"scholarship",level:"Posgrado",url:"https://www.educanada.ca/",info:"Información sobre estudios, programas y oportunidades de becas en Canadá."},
+ {id:"emat10",country:"Francia",name:"Campus France",territory:"Europa Occidental",kind:"degree",cost:"verify",level:"Posgrado",url:"https://www.campusfrance.org/en",info:"Programas, admisiones, costos y becas. Las tarifas dependen del programa y situación del estudiante."},
+ {id:"emat11",country:"Alemania",name:"DAAD – Servicio Alemán de Intercambio Académico",territory:"Europa Occidental",kind:"scholarship",cost:"scholarship",level:"Posgrado",url:"https://www.daad.de/en/",info:"Buscador de estudios y becas internacionales en Alemania."},
+ {id:"emat12",country:"España",name:"Registro de Universidades y Títulos",territory:"Europa Occidental",kind:"degree",cost:"verify",level:"Pregrado",url:"https://www.educacionfpydeportes.gob.es/",info:"Portal institucional de educación y consulta de información académica."},
+ {id:"emat13",country:"Polonia",name:"Study in Poland",territory:"Europa Oriental",kind:"degree",cost:"verify",level:"Pregrado",url:"https://study.gov.pl/",info:"Información para estudiantes internacionales sobre estudios en Polonia."},
+ {id:"emat14",country:"Hungría",name:"Stipendium Hungaricum",territory:"Europa Oriental",kind:"scholarship",cost:"scholarship",level:"Posgrado",url:"https://stipendiumhungaricum.hu/",info:"Programa de becas internacionales. Consulta países participantes y convocatorias."},
+ {id:"emat15",country:"República Checa",name:"Study in Czechia",territory:"Europa Oriental",kind:"degree",cost:"verify",level:"Pregrado",url:"https://www.studyin.cz/",info:"Información sobre universidades, programas y estudios en Chequia."},
+ {id:"emat16",country:"Suecia",name:"Study in Sweden",territory:"Europa Nórdica",kind:"degree",cost:"verify",level:"Posgrado",url:"https://studyinsweden.se/",info:"Buscador de programas y orientación para estudiar en Suecia."},
+ {id:"emat17",country:"Finlandia",name:"Study in Finland",territory:"Europa Nórdica",kind:"scholarship",cost:"scholarship",level:"Posgrado",url:"https://www.studyinfinland.fi/",info:"Información de universidades, admisión y becas."},
+ {id:"emat18",country:"Noruega",name:"Study in Norway",territory:"Europa Nórdica",kind:"degree",cost:"verify",level:"Posgrado",url:"https://studyinnorway.no/",info:"Portal oficial de orientación para estudiantes internacionales."},
+ {id:"emat19",country:"Japón",name:"Becas MEXT – Study in Japan",territory:"Asia Oriental",kind:"scholarship",cost:"scholarship",level:"Posgrado",url:"https://www.studyinjapan.go.jp/en/",info:"Información sobre estudios y becas del gobierno japonés."},
+ {id:"emat20",country:"Corea del Sur",name:"Study in Korea",territory:"Asia Oriental",kind:"scholarship",cost:"scholarship",level:"Pregrado",url:"https://www.studyinkorea.go.kr/",info:"Información oficial de estudios y becas para estudiantes internacionales."},
+ {id:"emat21",country:"China",name:"China Scholarship Council",territory:"Asia Oriental",kind:"scholarship",cost:"scholarship",level:"Posgrado",url:"https://www.campuschina.org/",info:"Portal de información sobre becas y estudios en China."},
+ {id:"emat22",country:"India",name:"Study in India",territory:"Asia Meridional",kind:"degree",cost:"verify",level:"Pregrado",url:"https://studyinindia.gov.in/",info:"Portal para conocer instituciones y programas de educación superior en India."},
+ {id:"emat23",country:"Pakistán",name:"Higher Education Commission",territory:"Asia Meridional",kind:"scholarship",cost:"scholarship",level:"Doctorado",url:"https://www.hec.gov.pk/",info:"Información institucional sobre educación superior y programas de becas."},
+ {id:"emat24",country:"Malasia",name:"Education Malaysia",territory:"Asia Central y Sudoriental",kind:"degree",cost:"verify",level:"Pregrado",url:"https://educationmalaysia.gov.my/",info:"Portal de orientación para estudiar en Malasia."},
+ {id:"emat25",country:"Singapur",name:"National University of Singapore",territory:"Asia Central y Sudoriental",kind:"degree",cost:"verify",level:"Posgrado",url:"https://nus.edu.sg/",info:"Universidad con programas de grado y posgrado. Consulta tarifas y ayudas."},
+ {id:"emat26",country:"Egipto",name:"Study in Egypt",territory:"África del Norte",kind:"degree",cost:"verify",level:"Pregrado",url:"https://study-in-egypt.gov.eg/",info:"Portal de orientación para estudios superiores en Egipto."},
+ {id:"emat27",country:"Marruecos",name:"Agencia Marroquí de Cooperación Internacional",territory:"África del Norte",kind:"scholarship",cost:"scholarship",level:"Posgrado",url:"https://www.amci.ma/",info:"Información sobre cooperación académica y oportunidades de becas."},
+ {id:"emat28",country:"Sudáfrica",name:"University of Cape Town",territory:"África Subsahariana",kind:"degree",cost:"verify",level:"Posgrado",url:"https://www.uct.ac.za/",info:"Universidad con oferta de pregrado y posgrado. Verifica costos y becas."},
+ {id:"emat29",country:"Australia",name:"Study Australia",territory:"Oceanía",kind:"degree",cost:"verify",level:"Pregrado",url:"https://www.studyaustralia.gov.au/",info:"Portal oficial de información para estudiar en Australia."},
+ {id:"emat30",country:"Nueva Zelanda",name:"Study with New Zealand",territory:"Oceanía",kind:"scholarship",cost:"scholarship",level:"Posgrado",url:"https://www.studywithnewzealand.govt.nz/",info:"Información sobre estudios y oportunidades para estudiantes internacionales."}
+];
+
+let resources = loadArray(KEY_DATA, null);
+if(resources === null){
+ resources = seed.map(x=>({...x}));
+ save(KEY_DATA,resources);
+}
+let favorites = loadArray(KEY_FAV, []);
+
+let favoritesOnly = false;
+
+function $(id){return document.getElementById(id)}
+
+function save(key,value){
+ try{localStorage.setItem(key,JSON.stringify(value))}
+ catch(e){alert("No se pudo guardar. El almacenamiento del dispositivo puede estar lleno.")}
+}
+
+function loadArray(key,fallback){
+ try{
+  const raw=localStorage.getItem(key);
+  if(raw===null)return fallback;
+  const parsed=JSON.parse(raw);
+  return Array.isArray(parsed)?parsed:fallback;
+ }catch(e){return fallback}
+}
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function safeURL(value){
+ try{
+  const u=new URL(value);
+  return ["http:","https:"].includes(u.protocol)?u.href:null;
+ }catch(e){return null}
+}
+
+function labelLevel(value){
+ return value||"Sin nivel especificado";
+}
+
+function updateStats(){
+ $("total").textContent=resources.length;
+ $("countries").textContent=new Set(resources.map(x=>x.country)).size;
+ $("favoritesCount").textContent=favorites.length;
+}
+
+function fillTerritories(){
+ const options=TERRITORIES.map(t=>
+  `<option value="${escapeHTML(t)}">${escapeHTML(t)}</option>`
+ ).join("");
+ $("territory").insertAdjacentHTML("beforeend",options);
+ $("newTerritory").innerHTML=options;
+}
+
+function fillCountries(){
+ const selected=$("country").value;
+ const countries=[...new Set(resources.map(x=>x.country))].sort((a,b)=>a.localeCompare(b,"es"));
+ $("country").innerHTML='<option value="">Todos los países</option>'+
+ countries.map(c=>`<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join("");
+ if(countries.includes(selected))$("country").value=selected;
+}
+
+function render(){
+ const q=$("search").value.trim().toLowerCase();
+ const territory=$("territory").value;
+ const country=$("country").value;
+ const kind=$("kind").value;
+ const cost=$("cost").value;
+ const level=$("level").value;
+
+ const filtered=resources.filter(r=>{
+  const text=[r.name,r.country,r.info,r.territory].join(" ").toLowerCase();
+  return (!q||text.includes(q)) &&
+   (!territory||r.territory===territory) &&
+   (!country||r.country===country) &&
+   (!kind||r.kind===kind) &&
+   (!cost||r.cost===cost) &&
+   (!level||labelLevel(r.level)===level) &&
+   (!favoritesOnly||favorites.includes(r.id));
+ });
+
+ $("resultCount").textContent=filtered.length+" resultados";
+ $("results").innerHTML="";
+
+ if(!filtered.length){
+  $("results").innerHTML='<div class="empty" style="grid-column:1/-1">No se encontraron recursos. Prueba otros filtros o añade uno nuevo.</div>';
+  updateStats();
+  return;
+ }
+
+ filtered.forEach(r=>{
+  const url=safeURL(r.url);
+  const isFav=favorites.includes(r.id);
+  const card=document.createElement("article");
+  card.className="resource";
+  card.innerHTML=`
+   <div>
+    <button class="favorite" type="button" aria-label="Favorito" title="Añadir o quitar favorito">${isFav?"★":"☆"}</button>
+    <div class="country">${escapeHTML(r.country)} · ${escapeHTML(r.territory)}</div>
+    <h3>${escapeHTML(r.name)}</h3>
+   </div>
+   <div class="tags">
+    <span class="tag">${escapeHTML(KIND_LABEL[r.kind]||r.kind)}</span>
+    <span class="tag cost">${escapeHTML(COST_LABEL[r.cost]||r.cost)}</span>
+    <span class="tag">${escapeHTML(labelLevel(r.level))}</span>
+   </div>
+   <p>${escapeHTML(r.info||"Sin descripción.")}</p>
+   ${url?`<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">Visitar portal oficial ↗</a>`:'<span class="tag">Enlace no válido</span>'}
+  `;
+
+  card.querySelector(".favorite").addEventListener("click",()=>{
+   toggleFavorite(r.id);
+  });
+  $("results").appendChild(card);
+ });
+
+ updateStats();
+}
+
+function toggleFavorite(id){
+ if(favorites.includes(id)){
+  favorites=favorites.filter(x=>x!==id);
+ }else{
+  favorites.push(id);
+ }
+ save(KEY_FAV,favorites);
+ render();
+}
+
+function clearFilters(){
+ $("search").value="";
+ $("territory").value="";
+ $("country").value="";
+ $("kind").value="";
+ $("cost").value="";
+ $("level").value="";
+ favoritesOnly=false;
+ $("showFavorites").classList.remove("active");
+ $("showAll").classList.add("active");
+ fillCountries();
+ render();
+}
+
+function addResource(){
+ const name=$("newName").value.trim();
+ const country=$("newCountry").value.trim();
+ const territory=$("newTerritory").value;
+ const kind=$("newKind").value;
+ const cost=$("newCost").value;
+ const level=$("newLevel").value;
+ const url=safeURL($("newUrl").value.trim());
+ const info=$("newInfo").value.trim();
+
+ if(!name||!country||!territory||!url){
+  alert("Completa el nombre, país, territorio y un enlace HTTPS válido.");
+  return;
+ }
+
+ const resource={
+  id:"emat_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),
+  name,country,territory,kind,cost,level,url,info
+ };
+
+ resources.unshift(resource);
+ save(KEY_DATA,resources);
+ $("newName").value="";
+ $("newCountry").value="";
+ $("newUrl").value="";
+ $("newInfo").value="";
+ $("addForm").classList.add("hidden");
+ fillCountries();
+ clearFilters();
+ alert("Recurso añadido correctamente a EMAT.");
+}
+
+function exportData(){
+ const bundle={
+  app:"EMAT",
+  version:1,
+  exportedAt:new Date().toISOString(),
+  resources,
+  favorites
+ };
+ const blob=new Blob([JSON.stringify(bundle,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="EMAT_directorio_educativo.json";
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+async function importData(file){
+ if(!file)return;
+ try{
+  const content=await file.text();
+  const data=JSON.parse(content);
+  const incoming=Array.isArray(data)?data:data.resources;
+
+  if(!Array.isArray(incoming))throw new Error("Formato incorrecto.");
+
+  const valid=incoming.filter(r=>
+   r&&typeof r.name==="string"&&
+   typeof r.country==="string"&&
+   TERRITORIES.includes(r.territory)&&
+   safeURL(r.url)
+  ).map((r,i)=>({
+   id:String(r.id||("import_"+Date.now()+"_"+i)),
+   name:r.name.trim(),
+   country:r.country.trim(),
+   territory:r.territory,
+   kind:KIND_LABEL[r.kind]?r.kind:"degree",
+   cost:COST_LABEL[r.cost]?r.cost:"verify",
+   level:r.level||"Sin nivel especificado",
+   url:safeURL(r.url),
+   info:String(r.info||"")
+  }));
+
+  if(!valid.length)throw new Error("No hay recursos válidos para importar.");
+
+  const existing=new Map(resources.map(r=>[r.id,r]));
+  valid.forEach(r=>existing.set(r.id,r));
+  resources=[...existing.values()];
+
+  if(!Array.isArray(data)){
+   const incomingFav=Array.isArray(data.favorites)?data.favorites:[];
+   favorites=[...new Set([...favorites,...incomingFav])];
+  }
+
+  save(KEY_DATA,resources);
+  save(KEY_FAV,favorites);
+  fillCountries();
+  clearFilters();
+  alert("Importación completada. Recursos incorporados: "+valid.length);
+ }catch(e){
+  alert("No se pudo importar el archivo: "+e.message);
+ }
+}
+
+function resetData(){
+ if(!confirm("¿Restaurar los 30 recursos iniciales? Se perderán los recursos añadidos en este dispositivo."))return;
+ resources=seed.map(x=>({...x}));
+ favorites=[];
+ save(KEY_DATA,resources);
+ save(KEY_FAV,favorites);
+ fillCountries();
+ clearFilters();
+}
+
+$("search").addEventListener("input",render);
+["territory","country","kind","cost","level"].forEach(id=>{
+ $(id).addEventListener("change",render);
+});
+
+$("showAll").addEventListener("click",()=>{
+ favoritesOnly=false;
+ $("showAll").classList.add("active");
+ $("showFavorites").classList.remove("active");
+ render();
+});
+
+$("showFavorites").addEventListener("click",()=>{
+ favoritesOnly=true;
+ $("showFavorites").classList.add("active");
+ $("showAll").classList.remove("active");
+ render();
+});
+
+$("clearFilters").addEventListener("click",clearFilters);
+
+$("toggleForm").addEventListener("click",()=>{
+ $("addForm").classList.toggle("hidden");
+});
+
+$("cancelForm").addEventListener("click",()=>{
+ $("addForm").classList.add("hidden");
+});
+
+$("saveResource").addEventListener("click",addResource);
+$("exportData").addEventListener("click",exportData);
+
+$("importButton").addEventListener("click",()=>{
+ $("importFile").click();
+});
+
+$("importFile").addEventListener("change",async e=>{
+ const file=e.target.files[0];
+ await importData(file);
+ e.target.value="";
+});
+
+$("resetData").addEventListener("click",resetData);
+
+fillTerritories();
+fillCountries();
+updateStats();
+render();
+</script>
+</body>
+</html>
